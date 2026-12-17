@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>OGT fuel finder</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23F4D84A'/><text x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='20' fill='%231F1D1A'>O</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,6 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,s
 h1,h2{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;line-height:1.05;margin:0}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+h2:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -225,7 +227,10 @@ function renderResult(){
        <div class="stat"><b>${p.target ? p.topUp + 'g an hour' : p.monthly}</b><span>${p.target ? 'top up from drink' : 'bars a month'}</span></div>
        <div class="stat"><b>${p.box.size} bars</b><span>every ${p.box.weeks} weeks</span></div>`;
   const lead = a.priority ? LEAD[a.priority] : '';
-  const why = p.gelWeary ? 'Solid food you can actually digest on the move.' : (p.route === 'performance' ? 'Built for long efforts, with the salts you lose over hours.' : p.route === 'original' ? 'Everyday fuel for rides, runs and days out.' : 'A better 3pm snack.');
+  const why = (p.gelWeary && a.priority === 'stomach')
+    ? (p.route === 'performance' ? 'Built for long efforts, with the salts you lose over hours.' : 'Everyday fuel for rides, runs and days out.')
+    : p.gelWeary ? 'Solid food you can actually digest on the move.'
+    : (p.route === 'performance' ? 'Built for long efforts, with the salts you lose over hours.' : p.route === 'original' ? 'Everyday fuel for rides, runs and days out.' : 'A better 3pm snack.');
   const addon = p.route === 'performance'
     ? `<div class="addon"><b>Add Original² for shorter sessions</b><span>12 bars, ${gbp(PRODUCTS.original.sub*12)} subscribed</span></div>`
     : (p.route === 'original' && (a.frequency === '3-4' || a.frequency === '5+'))
