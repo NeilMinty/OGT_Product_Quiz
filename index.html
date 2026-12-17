@@ -87,9 +87,9 @@ const Q = [
     ['event','A race, sportive or event in the next 3 months'],['long','Long days out'],['training','Just training']]},
   {id:'fuel', q:'What do you use now?', sub:'No wrong answers.', when:a=>['cycling','running','triathlon'].includes(a.activity), opts:[
     ['gels','Gels'],['bars','Other bars'],['food','Real food'],['nothing','Nothing yet']]},
-  {id:'gelIssues', q:'Do gels ever upset your stomach?', sub:'You're not alone if they do.', when:a=>a.fuel==='gels', opts:[
+  {id:'gelIssues', q:'Do gels ever upset your stomach?', sub:"You're not alone if they do.", when:a=>a.fuel==='gels', opts:[
     ['often','Often'],['sometimes','Sometimes'],['never','Never']]},
-  {id:'flavour', q:'Fruity or chocolatey?', sub:'We'll pick your box to match.', opts:[
+  {id:'flavour', q:'Fruity or chocolatey?', sub:"We'll pick your box to match.", opts:[
     ['fruity','Fruity'],['chocolatey','Chocolatey'],['both','Both']]},
   {id:'priority', q:'What matters most in a bar?', sub:'Pick one.', opts:[
     ['taste','Taste'],['stomach','Easy on the stomach'],['natural','Natural ingredients'],['wrapper','No wrapper waste']]},
