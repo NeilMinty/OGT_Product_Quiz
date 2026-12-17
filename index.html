@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>OGT fuel finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF7EC,#1F1D1A);--card:light-dark(#FFFCF4,#2A2724);--ink:light-dark(#1F1D1A,#FBF7EC);--muted:light-dark(#4F4A44,#CFC7B8);--rule:light-dark(#D8D0BF,#4A453F);--yellow:#F4D84A;--plum:light-dark(#6B2D3E,#E3A9B8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--yellow);color:#1F1D1A;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header b{font-family:Oswald,'Arial Narrow',sans-serif;font-size:22px;letter-spacing:.02em}
+header span{font-size:13px}
+main{max-width:600px;margin:0 auto;padding:24px 16px 64px}
+.bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin:0 0 28px}
+.bar i{display:block;height:100%;background:var(--plum);transition:width .3s}
+.q h2{font-size:clamp(30px,7vw,42px);margin:0 0 10px}
+.q p.sub{color:var(--muted);margin:0 0 24px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;min-height:56px;padding:14px 18px;background:var(--card);border:2px solid var(--rule);border-radius:12px;cursor:pointer;font-weight:500}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--yellow);color:#1F1D1A}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.link{background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;color:var(--muted);text-decoration:underline}
+.cta{display:block;width:100%;min-height:56px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px;cursor:pointer;padding:12px 16px}
+.field{display:grid;gap:6px;margin:0 0 14px}
+.field input[type=email]{min-height:52px;padding:12px 14px;border:2px solid var(--rule);border-radius:12px;background:var(--card);font-size:16px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:0 0 20px}
+.check input{width:22px;height:22px;margin:2px 0 0;flex:none}
+.gift{background:var(--card);border-left:4px solid var(--plum);padding:12px 16px;border-radius:8px;margin:0 0 20px;font-size:15px}
+.note{font-size:13px;color:var(--muted);margin:24px 0 0}
+</style>
+<header><b>OGT</b><span>Fuel finder · prototype</span></header>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.res .eyebrow{font-size:13px;font-weight:600;color:var(--plum);margin:0 0 6px}
+.res h2{font-size:clamp(34px,8vw,48px);margin:0 0 8px}
+.res .recap{color:var(--muted);margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-family:Oswald,'Arial Narrow',sans-serif;font-size:30px;line-height:1.1}
+.stat span{font-size:14px;color:var(--muted)}
+.prod{background:var(--yellow);color:#1F1D1A;border-radius:16px;padding:20px;margin:0 0 16px}
+.prod h3{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;font-size:26px;margin:0 0 6px;line-height:1.1}
+.prod p{margin:0 0 6px}
+.prod .lead{font-weight:600}
+.price{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.price b{font-size:24px}
+.price s{color:var(--muted)}
+.terms{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.oneoff{display:block;margin:0 auto 20px;text-align:center}
+.addon{border:2px dashed var(--rule);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.addon b{display:block}
+.addon span{font-size:14px;color:var(--muted)}
+.proof{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--muted);margin:0 0 20px}
+details{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+pre{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px;font-size:13px}
+.copy{min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:none;cursor:pointer;font-weight:600}
+</style>
+
+<script>
+{
+const debug = new URLSearchParams(location.search).get('debug') === '1';
+
+const Q = [
+  {id:'activity', q:'What are you fuelling?', sub:'Pick the one you do most.', opts:[
+    ['cycling','Cycling'],['running','Running'],['triathlon','Triathlon'],['hiking','Hiking and outdoors'],['snacking','Gym, desk or everyday snacking']]},
+  {id:'length', q:'How long is a typical session?', sub:'Your usual ride, run or day out, not your longest.', when:a=>a.activity!=='snacking', opts:[
+    ['u1','Under 1 hour'],['1-2','1 to 2 hours'],['2-4','2 to 4 hours'],['4+','4 hours or more']]},
+  {id:'frequency', q:'How often do you train?', sub:'In a normal week.', when:a=>a.activity!=='snacking', opts:[
+    ['1-2','1 to 2 times a week'],['3-4','3 to 4 times a week'],['5+','5 or more times a week']]},
+  {id:'event', q:'Anything big coming up?', sub:'This tells us whether you need race-day fuel.', when:a=>a.activity!=='snacking', opts:[
+    ['event','A race, sportive or event in the next 3 months'],['long','Long days out'],['training','Just training']]},
+  {id:'fuel', q:'What do you use now?', sub:'No wrong answers.', when:a=>['cycling','running','triathlon'].includes(a.activity), opts:[
+    ['gels','Gels'],['bars','Other bars'],['food','Real food'],['nothing','Nothing yet']]},
+  {id:'gelIssues', q:'Do gels ever upset your stomach?', sub:'You're not alone if they do.', when:a=>a.fuel==='gels', opts:[
+    ['often','Often'],['sometimes','Sometimes'],['never','Never']]},
+  {id:'flavour', q:'Fruity or chocolatey?', sub:'We'll pick your box to match.', opts:[
+    ['fruity','Fruity'],['chocolatey','Chocolatey'],['both','Both']]},
+  {id:'priority', q:'What matters most in a bar?', sub:'Pick one.', opts:[
+    ['taste','Taste'],['stomach','Easy on the stomach'],['natural','Natural ingredients'],['wrapper','No wrapper waste']]},
+  {id:'email', q:'Where should we send your plan?', type:'email'}
+];
+
+const LBL = {};
+Q.forEach(x => x.opts && x.opts.forEach(([v,l]) => LBL[x.id+':'+v] = l));
+
+let state = {step:0, a:{}};
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const visible = () => Q.filter(x => !x.when || x.when(state.a));
+const save = () => {};
+
+/* Logic, as specified in the OGT fuel finder quiz doc */
+const HOURS = {'u1':0.75,'1-2':1.5,'2-4':3,'4+':5};
+const PER_WEEK = {'1-2':1.5,'3-4':3.5,'5+':5.5};
+const BARS = {'u1':1,'1-2':1,'2-4':3,'4+':5};
+const TARGET = {'u1':null,'1-2':30,'2-4':60,'4+':75};
+const TARGET_LABEL = {'u1':'Little or none','1-2':'Up to 30g','2-4':'Up to 60g','4+':'60 to 90g'};
+const PRODUCTS = {
+  original:{name:'Original² variety box', spec:'30g carbs a bar · 6 flavours', sub:1.633, one:2.333},
+  lemon:{name:'Original² Lemon Drizzle box', spec:'30g carbs a bar', sub:1.633, one:2.333},
+  performance:{name:'Performance² variety box', spec:'32g carbs and 359mg electrolytes a bar · 3 flavours', sub:1.75, one:2.5},
+  protein:{name:'Protein² box', spec:'Nutrition to confirm', sub:1.75, one:null}
+};
+const LEAD = {
+  taste:'Proper flavours, from Cherry Bakewell to Salted Caramel.',
+  stomach:'Real food that sits easy on the stomach.',
+  natural:'Made from natural ingredients.',
+  wrapper:'No wrapper. The coating is edible, so nothing goes in your pocket or the bin.'
+};
+
+function boxFor(monthly){
+  if (monthly <= 12) return {size:12, weeks:4};
+  if (monthly <= 24) return {size:24, weeks:4};
+  if (monthly <= 36) return {size:36, weeks:4};
+  if (monthly <= 52) return {size:24, weeks:2};
+  return {size:36, weeks:2, adjust: monthly > 72};
+}
+
+function plan(a){
+  if (a.activity === 'snacking'){
+    return {route:'protein', key:'protein', box:{size:12, weeks:4}, headline:'Your everyday snack', recap:'For desk, gym and lunchbox'};
+  }
+  const perf = a.event === 'event' || a.length === '2-4' || a.length === '4+';
+  const key = perf ? 'performance' : (a.flavour === 'fruity' ? 'lemon' : 'original');
+  const carbsPerBar = perf ? 32 : 30;
+  const bars = BARS[a.length], hours = HOURS[a.length];
+  const monthly = Math.round(bars * PER_WEEK[a.frequency] * 4.3);
+  const target = TARGET[a.length];
+  const fromBars = target ? Math.round(bars * carbsPerBar / hours) : null;
+  const topUp = target ? Math.max(0, target - fromBars) : null;
+  const gelWeary = a.fuel === 'gels' && (a.gelIssues === 'often' || a.gelIssues === 'sometimes');
+  const unit = {cycling:'rides', running:'runs', triathlon:'sessions', hiking:'days out'}[a.activity];
+  let headline = perf ? 'Your long-day fuel plan' : 'Your everyday fuel plan';
+  if (a.activity === 'triathlon' && a.event === 'event') headline = 'Your race-day fuel plan';
+  if (a.activity === 'running' && gelWeary) headline = 'Real food for long runs';
+  const recap = [unit + ' of ' + LBL['length:'+a.length].toLowerCase(), LBL['frequency:'+a.frequency].toLowerCase(), a.event === 'event' ? 'event booked' : null].filter(Boolean).join(', ');
+  return {route: perf ? 'performance' : 'original', key, bars, monthly, target, fromBars, topUp, box: boxFor(monthly), headline, recap: recap.charAt(0).toUpperCase() + recap.slice(1), gelWeary};
+}
+
+function properties(a, p){
+  return {
+    quiz_activity: LBL['activity:'+a.activity],
+    quiz_session_length: a.length ? LBL['length:'+a.length] : null,
+    quiz_frequency: a.frequency ? LBL['frequency:'+a.frequency] : null,
+    quiz_event_flag: a.event ? LBL['event:'+a.event] : null,
+    quiz_current_fuel: a.fuel ? LBL['fuel:'+a.fuel] : null,
+    quiz_gel_issues: a.gelIssues ? LBL['gelIssues:'+a.gelIssues] : null,
+    quiz_flavour: LBL['flavour:'+a.flavour],
+    quiz_priority: LBL['priority:'+a.priority],
+    quiz_result: PRODUCTS[p.key].name + (p.route === 'performance' ? ' + Original² add-on' : ''),
+    quiz_monthly_bars: p.monthly ?? null,
+    quiz_box: p.box.size + ' bars every ' + p.box.weeks + ' weeks',
+    quiz_completed_at: new Date().toISOString()
+  };
+}
+
+const gbp = n => '£' + n.toFixed(2);
+
+function renderQ(){
+  const qs = visible();
+  if (state.step >= qs.length) return renderResult();
+  const x = qs[state.step];
+  const pct = Math.round(state.step / qs.length * 100);
+  let body;
+  if (x.type === 'email'){
+    body = `<div class="gift"><b>Free with your plan:</b> The Brownlee Blueprint, Jonny Brownlee's training guide.</div>
+      <form id="ef" novalidate>
+        <div class="field"><label for="emailAddr">Email</label><input type="email" id="emailAddr" autocomplete="email" value="${esc(state.a.emailAddr||'')}"></div>
+        <label class="check"><input type="checkbox" id="consent" ${state.a.consent?'checked':''}> Send me my plan, the Blueprint and OGT news. Unsubscribe anytime.</label>
+        <button class="cta" type="submit">Show my plan</button>
+      </form>`;
+  } else {
+    body = `<div class="opts">${x.opts.map(([v,l]) => `<button class="opt" data-v="${v}" aria-pressed="${state.a[x.id]===v}">${esc(l)}</button>`).join('')}</div>`;
+  }
+  app.innerHTML = `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <section class="q">
+      <h2>${esc(x.q)}</h2>
+      ${x.sub ? `<p class="sub">${esc(x.sub)}</p>` : `<p class="sub">Question ${state.step+1} of ${qs.length}</p>`}
+      ${body}
+      <div class="nav">${state.step ? '<button class="link" id="back">Back</button>' : '<span></span>'}${x.type==='email' ? '<button class="link" id="skip">Skip and show my plan</button>' : ''}</div>
+    </section>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    state.a[x.id] = b.dataset.v;
+    // clear answers for questions that are no longer shown
+    Q.forEach(o => { if (o.when && !o.when(state.a)) delete state.a[o.id]; });
+    state.step++; save(); render();
+  });
+  const back = document.getElementById('back');
+  if (back) back.onclick = () => { state.step--; save(); render(); };
+  const ef = document.getElementById('ef');
+  if (ef) ef.onsubmit = e => {
+    e.preventDefault();
+    state.a.emailAddr = document.getElementById('emailAddr').value.trim();
+    state.a.consent = document.getElementById('consent').checked;
+    state.step++; save(); render();
+  };
+  const skip = document.getElementById('skip');
+  if (skip) skip.onclick = () => { state.step++; save(); render(); };
+  const first = app.querySelector('h2'); if (first) { first.tabIndex = -1; first.focus({preventScroll:true}); }
+}
+
+function renderResult(){
+  const a = state.a, p = plan(a), prod = PRODUCTS[p.key];
+  const subTotal = prod.sub * p.box.size, oneTotal = prod.one ? prod.one * p.box.size : null;
+  const stats = p.route === 'protein'
+    ? `<div class="stat"><b>12 bars</b><span>every 4 weeks</span></div><div class="stat"><b>£1.75</b><span>a bar, subscribed</span></div>`
+    : `<div class="stat"><b>${p.target ? p.target === 75 ? '60 to 90g' : p.target + 'g' : 'None'}</b><span>${p.target ? 'carbs an hour target' : 'needed during short sessions'}</span></div>
+       <div class="stat"><b>${p.bars} bar${p.bars>1?'s':''}</b><span>${p.target ? 'per session, about ' + p.fromBars + 'g an hour' : 'before or after'}</span></div>
+       <div class="stat"><b>${p.target ? p.topUp + 'g an hour' : p.monthly}</b><span>${p.target ? 'top up from drink' : 'bars a month'}</span></div>
+       <div class="stat"><b>${p.box.size} bars</b><span>every ${p.box.weeks} weeks</span></div>`;
+  const lead = a.priority ? LEAD[a.priority] : '';
+  const why = p.gelWeary ? 'Solid food you can actually digest on the move.' : (p.route === 'performance' ? 'Built for long efforts, with the salts you lose over hours.' : p.route === 'original' ? 'Everyday fuel for rides, runs and days out.' : 'A better 3pm snack.');
+  const addon = p.route === 'performance'
+    ? `<div class="addon"><b>Add Original² for shorter sessions</b><span>12 bars, ${gbp(PRODUCTS.original.sub*12)} subscribed</span></div>`
+    : (p.route === 'original' && (a.frequency === '3-4' || a.frequency === '5+'))
+      ? `<div class="addon"><b>Add Performance² for race day</b><span>12 bars, ${gbp(PRODUCTS.performance.sub*12)} subscribed</span></div>` : '';
+  const props = properties(a, p);
+  if (a.emailAddr) props.email = a.emailAddr, props.consent = !!a.consent;
+  app.innerHTML = `<section class="res">
+    <p class="eyebrow">Your fuel plan</p>
+    <h2>${esc(p.headline)}</h2>
+    <p class="recap">${esc(p.recap)}</p>
+    <div class="stats">${stats}</div>
+    <div class="prod">
+      <h3>${esc(prod.name)}</h3>
+      <p>${esc(prod.spec)}</p>
+      <p class="lead">${esc(lead)}</p>
+      <p>${esc(why)}</p>
+      ${a.priority !== 'wrapper' ? '<p>No wrapper. The coating is edible.</p>' : ''}
+    </div>
+    <div class="price"><b>${gbp(subTotal)}</b>${oneTotal ? `<s>${gbp(oneTotal)}</s>` : ''}<span>${p.box.size} bars every ${p.box.weeks} weeks</span></div>
+    <button class="cta" id="sub">Subscribe · 30% off your first 3 boxes</button>
+    <p class="terms">Free UK delivery · 30-day taste guarantee · cancel anytime</p>
+    ${oneTotal ? `<button class="link oneoff" id="one">Or buy a one-off box for ${gbp(oneTotal)}</button>` : ''}
+    ${p.box.adjust ? '<p class="note">That\'s a lot of riding. Start here and adjust after your first box.</p>' : ''}
+    ${addon}
+    <div class="proof">Matched review slot: a ${esc(LBL['activity:'+a.activity].toLowerCase())} review from Trustpilot goes here${a.activity==='triathlon' ? ', with Jonny Brownlee\'s quote for triathletes' : ''}.</div>
+    <button class="link" id="restart">Start again</button>
+    ${debug ? `<details>
+      <summary>Profile properties sent to Klaviyo</summary>
+      <pre id="props">${esc(JSON.stringify(props, null, 2))}</pre>
+      <button class="copy" id="copy">Copy</button>
+    </details>` : ''}
+    <p class="note">Prototype. Prices for 24 and 36 bar boxes are scaled from the 12-bar price and need confirming. Carb targets and product claims need OGT sign-off.</p>
+  </section>`;
+  const msg = t => { const n = document.createElement('p'); n.className = 'terms'; n.textContent = t; app.querySelector('.terms').after(n); };
+  document.getElementById('sub').onclick = () => msg('Prototype: this would add the subscribed box to the basket.');
+  const one = document.getElementById('one'); if (one) one.onclick = () => msg('Prototype: this would add a one-off box to the basket.');
+  document.getElementById('restart').onclick = () => { state = {step:0, a:{}}; render(); };
+  const copyBtn = document.getElementById('copy'); if (copyBtn) copyBtn.onclick = async e => { try { await navigator.clipboard.writeText(document.getElementById('props').textContent); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed'; } };
+  window.scrollTo(0,0);
+}
+
+function render(){ renderQ(); }
+render();
+}
+</script>
+</body>
+</html>
