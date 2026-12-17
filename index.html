@@ -80,13 +80,13 @@ const debug = new URLSearchParams(location.search).get('debug') === '1';
 
 const Q = [
   {id:'activity', q:'What are you fuelling?', sub:'Pick the one you do most.', opts:[
-    ['cycling','Cycling'],['running','Running'],['triathlon','Triathlon'],['hiking','Hiking and outdoors'],['snacking','Gym, desk or everyday snacking']]},
+    ['cycling','Cycling'],['running','Running'],['triathlon','Triathlon'],['hiking','Hiking and outdoors'],['gym','Gym, HYROX or strength training'],['snacking','Desk or everyday snacking']]},
   {id:'length', q:'How long is a typical session?', sub:'Your usual ride, run or day out, not your longest.', when:a=>a.activity!=='snacking', opts:[
     ['u1','Under 1 hour'],['1-2','1 to 2 hours'],['2-4','2 to 4 hours'],['4+','4 hours or more']]},
   {id:'frequency', q:'How often do you train?', sub:'In a normal week.', when:a=>a.activity!=='snacking', opts:[
     ['1-2','1 to 2 times a week'],['3-4','3 to 4 times a week'],['5+','5 or more times a week']]},
-  {id:'event', q:'Anything big coming up?', sub:'This tells us whether you need race-day fuel.', when:a=>a.activity!=='snacking', opts:[
-    ['event','A race, sportive or event in the next 3 months'],['long','Long days out'],['training','Just training']]},
+  {id:'event', q:a=>({cycling:'Got a race or sportive booked?',running:'Got a race booked?',triathlon:'Got a race booked?',gym:'Got a HYROX or race booked?',hiking:'Got a big challenge booked?'}[a.activity]||'Anything big coming up?'), sub:'This tells us whether you need race-day fuel.', when:a=>a.activity!=='snacking', opts:[
+    ['event','Yes, in the next 3 months'],['later','Yes, later than that'],['none','Nothing booked']]},
   {id:'fuel', q:'What do you use now?', sub:'No wrong answers.', when:a=>['cycling','running','triathlon'].includes(a.activity), opts:[
     ['gels','Gels'],['bars','Other bars'],['food','Real food'],['nothing','Nothing yet']]},
   {id:'gelIssues', q:'Do gels ever upset your stomach?', sub:"You're not alone if they do.", when:a=>a.fuel==='gels', opts:[
@@ -147,11 +147,11 @@ function plan(a){
   const fromBars = target ? Math.round(bars * carbsPerBar / hours) : null;
   const topUp = target ? Math.max(0, target - fromBars) : null;
   const gelWeary = a.fuel === 'gels' && (a.gelIssues === 'often' || a.gelIssues === 'sometimes');
-  const unit = {cycling:'rides', running:'runs', triathlon:'sessions', hiking:'days out'}[a.activity];
+  const unit = {cycling:'rides', running:'runs', triathlon:'sessions', hiking:'days out', gym:'sessions'}[a.activity];
   let headline = perf ? 'Your long-day fuel plan' : 'Your everyday fuel plan';
-  if (a.activity === 'triathlon' && a.event === 'event') headline = 'Your race-day fuel plan';
+  if ((a.activity === 'triathlon' || a.activity === 'gym') && a.event === 'event') headline = 'Your race-day fuel plan';
   if (a.activity === 'running' && gelWeary) headline = 'Real food for long runs';
-  const recap = [unit + ' of ' + LBL['length:'+a.length].toLowerCase(), LBL['frequency:'+a.frequency].toLowerCase(), a.event === 'event' ? 'event booked' : null].filter(Boolean).join(', ');
+  const recap = [unit + ' of ' + LBL['length:'+a.length].toLowerCase(), LBL['frequency:'+a.frequency].toLowerCase(), a.event === 'event' ? 'event booked' : a.event === 'later' ? 'event later this year' : null].filter(Boolean).join(', ');
   return {route: perf ? 'performance' : 'original', key, bars, monthly, target, fromBars, topUp, box: boxFor(monthly), headline, recap: recap.charAt(0).toUpperCase() + recap.slice(1), gelWeary};
 }
 
@@ -192,7 +192,7 @@ function renderQ(){
   }
   app.innerHTML = `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     <section class="q">
-      <h2>${esc(x.q)}</h2>
+      <h2>${esc(typeof x.q === 'function' ? x.q(state.a) : x.q)}</h2>
       ${x.sub ? `<p class="sub">${esc(x.sub)}</p>` : `<p class="sub">Question ${state.step+1} of ${qs.length}</p>`}
       ${body}
       <div class="nav">${state.step ? '<button class="link" id="back">Back</button>' : '<span></span>'}${x.type==='email' ? '<button class="link" id="skip">Skip and show my plan</button>' : ''}</div>
@@ -231,10 +231,12 @@ function renderResult(){
     ? (p.route === 'performance' ? 'Built for long efforts, with the salts you lose over hours.' : 'Everyday fuel for rides, runs and days out.')
     : p.gelWeary ? 'Solid food you can actually digest on the move.'
     : (p.route === 'performance' ? 'Built for long efforts, with the salts you lose over hours.' : p.route === 'original' ? 'Everyday fuel for rides, runs and days out.' : 'A better 3pm snack.');
-  const addon = p.route === 'performance'
-    ? `<div class="addon"><b>Add Original² for shorter sessions</b><span>12 bars, ${gbp(PRODUCTS.original.sub*12)} subscribed</span></div>`
-    : (p.route === 'original' && (a.frequency === '3-4' || a.frequency === '5+'))
-      ? `<div class="addon"><b>Add Performance² for race day</b><span>12 bars, ${gbp(PRODUCTS.performance.sub*12)} subscribed</span></div>` : '';
+  const addon = a.activity === 'gym'
+    ? `<div class="addon"><b>Add Protein² for after the session</b><span>12 bars, ${gbp(PRODUCTS.protein.sub*12)} subscribed</span></div>`
+    : p.route === 'performance'
+      ? `<div class="addon"><b>Add Original² for shorter sessions</b><span>12 bars, ${gbp(PRODUCTS.original.sub*12)} subscribed</span></div>`
+      : (p.route === 'original' && (a.frequency === '3-4' || a.frequency === '5+'))
+        ? `<div class="addon"><b>Add Performance² for race day</b><span>12 bars, ${gbp(PRODUCTS.performance.sub*12)} subscribed</span></div>` : '';
   const props = properties(a, p);
   if (a.emailAddr) props.email = a.emailAddr, props.consent = !!a.consent;
   app.innerHTML = `<section class="res">
